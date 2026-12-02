@@ -41,7 +41,7 @@ Para que o sistema funcione, você precisa deixar **dois terminais abertos ao me
 1. Baixe ou clone o repositório do back-end:
 
 ```bash
-   git clone [https://github.com/ufla-prog-web/projeto-gestao-tccs.git](https://github.com/ufla-prog-web/projeto-gestao-tccs.git)
+   git clone https://github.com/ufla-prog-web/projeto-gestao-tccs.git
    cd projeto-gestao-tccs
    ```
 
