@@ -167,7 +167,8 @@ onMounted(carregar)
                   <button type="button" class="btn-close" aria-label="Fechar"
                     :popovertarget="'detalhe-status-' + indice" popovertargetaction="hide"></button>
                 </div>
-                <p class="mb-0">{{ f.total }} {{ f.total === 1 ? 'TCC' : 'TCCs' }} · {{ percentual.format(f.fracao) }} do total</p>
+                <p class="mb-0">{{ f.total }} {{ f.total === 1 ? 'TCC' : 'TCCs' }} · {{ percentual.format(f.fracao) }}
+                  do total</p>
               </div>
             </li>
           </ul>
@@ -206,12 +207,12 @@ onMounted(carregar)
                   :style="{ background: cor, height: ((contagens.get(s).get(nome) ?? 0) / total * 100) + '%' }"></span>
               </button>
               <span>{{ s }}</span>
-              <div :id="'detalhe-semestre-' + s" popover="auto" role="dialog"
-                :aria-label="'Semestre ' + s" class="detalhe shadow">
+              <div :id="'detalhe-semestre-' + s" popover="auto" role="dialog" :aria-label="'Semestre ' + s"
+                class="detalhe shadow">
                 <div class="d-flex justify-content-between align-items-center gap-4 mb-2">
                   <strong>Semestre {{ s }}</strong>
-                  <button type="button" class="btn-close" aria-label="Fechar"
-                    :popovertarget="'detalhe-semestre-' + s" popovertargetaction="hide"></button>
+                  <button type="button" class="btn-close" aria-label="Fechar" :popovertarget="'detalhe-semestre-' + s"
+                    popovertargetaction="hide"></button>
                 </div>
                 <p class="mb-0">{{ total }} {{ total === 1 ? 'TCC' : 'TCCs' }}</p>
                 <ul class="list-unstyled mt-2 mb-0">
@@ -221,7 +222,8 @@ onMounted(carregar)
             </li>
           </ul>
           <ul class="list-unstyled d-flex flex-wrap gap-3 mt-2 mb-0 small">
-            <li v-for="[nome, cor] in legendaSemestres" :key="nome"><span class="ponto" :style="{ background: cor }"></span>{{ nome }}</li>
+            <li v-for="[nome, cor] in legendaSemestres" :key="nome"><span class="ponto"
+                :style="{ background: cor }"></span>{{ nome }}</li>
           </ul>
         </template>
         <p v-else class="text-muted">Nenhum semestre de defesa informado.</p>
@@ -232,9 +234,8 @@ onMounted(carregar)
         <h2 id="coorientacao" class="h5 mb-3">TCCs com e sem coorientador</h2>
         <template v-if="dados.por_coorientador">
           <div class="d-flex rounded overflow-hidden mb-2">
-            <button v-for="parte in coorientacao.filter(p => p.total > 0)" :key="parte.nome"
-              type="button" class="segmento" :aria-label="parte.nome"
-              :popovertarget="'coorientacao-' + parte.id"
+            <button v-for="parte in coorientacao.filter(p => p.total > 0)" :key="parte.nome" type="button"
+              class="segmento" :aria-label="parte.nome" :popovertarget="'coorientacao-' + parte.id"
               :style="{ width: (parte.total / dados.total_geral * 100) + '%', background: parte.cor }"
               @click.prevent="abrirDetalheDoBotao"></button>
           </div>
@@ -242,12 +243,16 @@ onMounted(carregar)
             <div v-for="parte in coorientacao" :key="parte.nome">
               <button type="button" class="btn btn-light btn-sm" :popovertarget="'coorientacao-' + parte.id"
                 @click.prevent="abrirDetalheDoBotao">
-                <span class="ponto" :style="{ background: parte.cor }"></span>{{ parte.nome }} · {{ percentual.format(parte.total / dados.total_geral) }}
+                <span class="ponto" :style="{ background: parte.cor }"></span>{{ parte.nome }} · {{
+                  percentual.format(parte.total / dados.total_geral) }}
               </button>
-              <div :id="'coorientacao-' + parte.id" popover="auto" role="dialog" :aria-label="parte.nome" class="detalhe shadow">
+              <div :id="'coorientacao-' + parte.id" popover="auto" role="dialog" :aria-label="parte.nome"
+                class="detalhe shadow">
                 <strong>{{ parte.nome }}</strong>
-                <button type="button" class="btn-close ms-3" aria-label="Fechar" :popovertarget="'coorientacao-' + parte.id" popovertargetaction="hide"></button>
-                <p class="mb-0">{{ parte.total }} {{ parte.total === 1 ? 'TCC' : 'TCCs' }} · {{ percentual.format(parte.total / dados.total_geral) }} do total</p>
+                <button type="button" class="btn-close ms-3" aria-label="Fechar"
+                  :popovertarget="'coorientacao-' + parte.id" popovertargetaction="hide"></button>
+                <p class="mb-0">{{ parte.total }} {{ parte.total === 1 ? 'TCC' : 'TCCs' }} · {{
+                  percentual.format(parte.total / dados.total_geral) }} do total</p>
               </div>
             </div>
           </div>
@@ -265,20 +270,26 @@ onMounted(carregar)
             </select>
           </label>
           <label class="col-sm-8">Buscar neste gráfico
-            <input v-model="busca" class="form-control" type="search" :placeholder="'Buscar por ' + grupos[grupo].toLowerCase()">
+            <input v-model="busca" class="form-control" type="search"
+              :placeholder="'Buscar por ' + grupos[grupo].toLowerCase()">
           </label>
         </div>
         <ul v-if="linhas.length" class="list-unstyled mb-0">
           <li v-for="[nome, total] in linhas" :key="nome" class="mb-3">
             <div class="d-flex justify-content-between gap-3"><span>{{ nome }}</span><strong>{{ total }}</strong></div>
-            <div class="trilho"><div :style="{ width: (total / ranking[0][1] * 100) + '%' }"></div></div>
+            <div class="trilho">
+              <div :style="{ width: (total / ranking[0][1] * 100) + '%' }"></div>
+            </div>
           </li>
         </ul>
-        <p v-else role="status" class="text-muted">{{ busca ? 'Nenhum resultado para essa busca.' : 'Sem dados para este agrupamento.' }}</p>
-        <nav v-if="paginas > 1" aria-label="Paginação do gráfico" class="d-flex justify-content-center align-items-center gap-3">
+        <p v-else role="status" class="text-muted">{{ busca ? 'Nenhum resultado para essa busca.' : 'Sem dados para este
+        agrupamento.' }}</p>
+        <nav v-if="paginas > 1" aria-label="Paginação do gráfico"
+          class="d-flex justify-content-center align-items-center gap-3">
           <button class="btn btn-outline-primary btn-sm" :disabled="pagina === 1" @click="pagina--">Anterior</button>
           <span role="status">Página {{ pagina }} de {{ paginas }}</span>
-          <button class="btn btn-outline-primary btn-sm" :disabled="pagina === paginas" @click="pagina++">Próxima</button>
+          <button class="btn btn-outline-primary btn-sm" :disabled="pagina === paginas"
+            @click="pagina++">Próxima</button>
         </nav>
       </section>
     </div>
@@ -286,17 +297,101 @@ onMounted(carregar)
 </template>
 
 <style scoped>
-.rosca { width: 10rem; height: 10rem; border-radius: 50%; display: grid; place-items: center; }
-.centro { background: white; width: 72%; height: 72%; border-radius: 50%; display: grid; align-content: center; text-align: center; font-size: .85rem; }
-.ponto { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; margin-right: .45rem; }
-.rosca, .legenda { cursor: pointer; }
-.centro { cursor: default; }
-.detalhe { position: fixed; inset: auto; margin: 0; width: max-content; max-width: calc(100% - 1rem); padding: 1rem; border: 1px solid #ced4da; border-radius: .75rem; }
-.colunas { display: flex; align-items: end; overflow-x: auto; gap: .5rem; padding-bottom: .5rem; }
-.colunas > li { flex: 1 0 3.7rem; display: grid; justify-items: center; gap: .3rem; font-size: .85rem; }
-.coluna { display: flex; flex-direction: column-reverse; overflow: hidden; width: 65%; max-width: 3rem; min-height: 2px; padding: 0; border: 0; border-radius: .25rem .25rem 0 0; }
-.segmento { height: 2rem; border: 0; padding: 0; }
-.segmento:hover, .coluna:hover { filter: brightness(.9); }
-.trilho { height: .5rem; background: #edf2f5; border-radius: 1rem; overflow: hidden; }
-.trilho > div { height: 100%; background: #087e70; }
+.rosca {
+  width: 10rem;
+  height: 10rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.centro {
+  background: white;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  font-size: .85rem;
+}
+
+.ponto {
+  display: inline-block;
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  margin-right: .45rem;
+}
+
+.rosca,
+.legenda {
+  cursor: pointer;
+}
+
+.centro {
+  cursor: default;
+}
+
+.detalhe {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  padding: 1rem;
+  border: 1px solid #ced4da;
+  border-radius: .75rem;
+}
+
+.colunas {
+  display: flex;
+  align-items: end;
+  overflow-x: auto;
+  gap: .5rem;
+  padding-bottom: .5rem;
+}
+
+.colunas>li {
+  flex: 1 0 3.7rem;
+  display: grid;
+  justify-items: center;
+  gap: .3rem;
+  font-size: .85rem;
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  width: 65%;
+  max-width: 3rem;
+  min-height: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: .25rem .25rem 0 0;
+}
+
+.segmento {
+  height: 2rem;
+  border: 0;
+  padding: 0;
+}
+
+.segmento:hover,
+.coluna:hover {
+  filter: brightness(.9);
+}
+
+.trilho {
+  height: .5rem;
+  background: #edf2f5;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.trilho>div {
+  height: 100%;
+  background: #087e70;
+}
 </style>

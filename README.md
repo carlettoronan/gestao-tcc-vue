@@ -20,12 +20,12 @@ Aplicação front-end desenvolvida em **Vue.js 3** integrada à API REST em Djan
 ## Funcionalidades Implementadas
 
 - [x] **Listagem e busca de TCCs:** Consulta integrada à API exibindo título, resumo, palavras-chave, discente, orientador, tipo, idioma e semestre de defesa.
-- [x] **Filtros dinâmicos:** Busca textual por título/resumo e filtros por status e tipo de trabalho.
-- [x] **Alteração rápida de status:** Atualização direta do status (`Em Elaboração`, `Enviado`, `Aprovado`, `Reprovado`) via `PATCH` na API.
-- [x] **Visualização de PDF:** Botão para abrir o arquivo PDF do TCC quando disponível.
+- [x] **Filtros dinâmicos:** Busca textual por título/resumo e filtros por status e tipo de trabalho com transições animadas.
+- [x] **Alteração rápida de status:** Atualização direta do status (`Em Elaboração`, `Enviado`, `Aprovado`, `Reprovado`) via `PATCH` na API com notificação visual (*toast*).
+- [x] **Visualização de PDF:** Pré-visualização integrada em modal na própria tela (via `Blob`) e opção para abrir em nova aba.
 - [x] **Upload de PDF:** Envio ou substituição do arquivo PDF em TCCs existentes.
 - [x] **Cadastro de TCC:** Tela `/tccs/novo` com selects de alunos/professores e upload de PDF.
-- [x] **Dashboard de Estatísticas:** Painel consumindo `/api/tccs/estatisticas/`.
+- [x] **Dashboard de Estatísticas:** Painel interativo consumindo `/api/tccs/estatisticas/`.
 - [x] **Listagens auxiliares:** Alunos, professores, cursos, departamentos e unidades acadêmicas.
 
 ---
@@ -38,14 +38,14 @@ Para que o sistema funcione, você precisa deixar **dois terminais abertos ao me
 
 ### Parte 1: Subir o Back-end (API)
 
-1. Baixe ou clone o repositório do back-end (ou use a cópia em `infosDoTrabalho/projeto-gestao-tccs-main`, se existir neste projeto):
+1. Baixe ou clone o repositório do back-end:
 
-   ```bash
-   git clone https://github.com/ufla-prog-web/projeto-gestao-tccs.git
+```bash
+   git clone [https://github.com/ufla-prog-web/projeto-gestao-tccs.git](https://github.com/ufla-prog-web/projeto-gestao-tccs.git)
    cd projeto-gestao-tccs
    ```
 
-2. Crie o ambiente virtual:
+1. Crie o ambiente virtual:
 
    ```bash
    python -m venv venv
@@ -53,7 +53,7 @@ Para que o sistema funcione, você precisa deixar **dois terminais abertos ao me
 
    > No Linux/Kali, se `python` não existir, use `python3 -m venv venv`.
 
-3. Ative o ambiente virtual:
+2. Ative o ambiente virtual:
 
    **Linux / macOS:**
 
@@ -75,7 +75,7 @@ Para que o sistema funcione, você precisa deixar **dois terminais abertos ao me
 
    > Com o venv ativo, o prompt costuma mostrar `(venv)` no início. Sem isso, o `pip install` pode falhar no Linux com *externally-managed-environment*.
 
-4. Instale as dependências e prepare o banco:
+3. Instale as dependências e prepare o banco:
 
    ```bash
    pip install -r requirements.txt
@@ -83,7 +83,7 @@ Para que o sistema funcione, você precisa deixar **dois terminais abertos ao me
    python load.py
    ```
 
-5. Inicie o servidor da API:
+4. Inicie o servidor da API:
 
    ```bash
    python manage.py runserver
@@ -120,7 +120,7 @@ Os comandos `npm install` e `npm run dev` são iguais no Linux e no Windows.
 ### Resumo rápido
 
 | Etapa | Linux / macOS | Windows |
-|-------|---------------|---------|
+| ------- | --------------- | --------- |
 | Ativar venv | `source venv/bin/activate` | `.\venv\Scripts\Activate.ps1` (PowerShell) |
 | Instalar deps Django | `pip install -r requirements.txt` | igual |
 | Rodar API | `python manage.py runserver` | igual |

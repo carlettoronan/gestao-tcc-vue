@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import axios from 'axios'
 import api from '../services/api'
 
 const tccs = ref([])
@@ -15,6 +16,47 @@ const filtroTipo = ref('')
 const arquivosSelecionados = ref({})
 const uploadEmAndamento = ref({})
 const feedbackUpload = ref({})
+
+// Toast e Modal de PDF
+const toastMensagem = ref('')
+const pdfPreview = ref(null)
+const carregandoPdf = ref(false)
+let toastTimer = null
+
+function mostrarToast(texto) {
+  toastMensagem.value = texto
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    toastMensagem.value = ''
+  }, 3500)
+}
+
+async function abrirPreviewPdf(tcc) {
+  carregandoPdf.value = true
+  pdfPreview.value = {
+    titulo: tcc.titulo,
+    urlOriginal: tcc.arquivo,
+    blobUrl: '',
+    erro: false,
+  }
+
+  try {
+    const resposta = await axios.get(tcc.arquivo, { responseType: 'blob' })
+    const pdfBlob = new Blob([resposta.data], { type: 'application/pdf' })
+    pdfPreview.value.blobUrl = URL.createObjectURL(pdfBlob)
+  } catch {
+    pdfPreview.value.erro = true
+  } finally {
+    carregandoPdf.value = false
+  }
+}
+
+function fecharPreviewPdf() {
+  if (pdfPreview.value?.blobUrl) {
+    URL.revokeObjectURL(pdfPreview.value.blobUrl)
+  }
+  pdfPreview.value = null
+}
 
 const statusOpcoes = [
   { value: '0', label: 'Em Elaboração', badge: 'bg-secondary' },
@@ -61,6 +103,7 @@ async function alterarStatus(tcc, novoStatus) {
     const res = await api.updateTcc(tcc.id, { status: novoStatus })
     tcc.status = res.data.status
     tcc.status_display = res.data.status_display
+    mostrarToast(`Status alterado para "${res.data.status_display}".`)
   } catch (e) {
     alert('Erro ao atualizar o status do TCC.')
   }
@@ -130,7 +173,8 @@ onMounted(carregarDados)
   <div>
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-        <h2 class="mb-0"><i class="fa-solid fa-graduation-cap me-2 text-primary"></i>Trabalhos de Conclusão de Curso</h2>
+        <h2 class="mb-0"><i class="fa-solid fa-graduation-cap me-2 text-primary"></i>Trabalhos de Conclusão de Curso
+        </h2>
         <small class="text-muted">Listagem, busca, acompanhamento de status e documentos</small>
       </div>
       <router-link to="/tccs/novo" class="btn btn-primary">
@@ -145,12 +189,7 @@ onMounted(carregarDados)
           <div class="col-md-5">
             <label class="form-label small fw-semibold">Buscar (Título ou Resumo)</label>
             <div class="input-group">
-              <input
-                v-model="busca"
-                type="text"
-                class="form-control"
-                placeholder="Digite palavras-chave..."
-              />
+              <input v-model="busca" type="text" class="form-control" placeholder="Digite palavras-chave..." />
               <button class="btn btn-outline-primary" type="submit">
                 <i class="fa-solid fa-magnifying-glass"></i>
               </button>
@@ -179,12 +218,8 @@ onMounted(carregarDados)
           </div>
 
           <div class="col-md-1 d-grid">
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              title="Limpar filtros"
-              @click="busca = ''; filtroStatus = ''; filtroTipo = ''; carregarDados()"
-            >
+            <button type="button" class="btn btn-outline-secondary" title="Limpar filtros"
+              @click="busca = ''; filtroStatus = ''; filtroTipo = ''; carregarDados()">
               <i class="fa-solid fa-rotate-left"></i>
             </button>
           </div>
@@ -204,7 +239,8 @@ onMounted(carregarDados)
       Nenhum TCC encontrado com os filtros selecionados.
     </div>
 
-    <div v-else class="row g-3">
+    <!-- TransitionGroup anima os cards ao filtrar -->
+    <TransitionGroup v-else name="card-list" tag="div" class="row g-3">
       <div v-for="tcc in tccsFiltrados" :key="tcc.id" class="col-12">
         <div class="card shadow-sm">
           <div class="card-body">
@@ -228,12 +264,8 @@ onMounted(carregarDados)
                 <span class="badge mb-2 d-inline-block" :class="getBadgeClass(tcc.status)">
                   {{ tcc.status_display }}
                 </span>
-                <select
-                  :value="tcc.status"
-                  @change="alterarStatus(tcc, $event.target.value)"
-                  class="form-select form-select-sm"
-                  aria-label="Alterar status do TCC"
-                >
+                <select :value="tcc.status" @change="alterarStatus(tcc, $event.target.value)"
+                  class="form-select form-select-sm" aria-label="Alterar status do TCC">
                   <option v-for="st in statusOpcoes" :key="st.value" :value="st.value">
                     {{ st.label }}
                   </option>
@@ -246,13 +278,13 @@ onMounted(carregarDados)
                 <i class="fa-solid fa-tags me-1"></i>{{ tcc.palavras_chave }}
               </small>
               <div class="d-flex gap-2">
-                <a
-                  v-if="tcc.arquivo"
-                  :href="tcc.arquivo"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-sm btn-outline-danger"
-                >
+                <!-- Botão para abrir PDF dentro do modal -->
+                <button v-if="tcc.arquivo" type="button" class="btn btn-sm btn-outline-primary"
+                  @click="abrirPreviewPdf(tcc)">
+                  <i class="fa-solid fa-eye me-1"></i> Visualizar
+                </button>
+                <a v-if="tcc.arquivo" :href="tcc.arquivo" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-sm btn-outline-danger">
                   <i class="fa-solid fa-file-pdf me-1"></i> Abrir PDF
                 </a>
                 <span v-else class="badge bg-warning text-dark align-self-center">Sem PDF</span>
@@ -264,43 +296,89 @@ onMounted(carregarDados)
                 <label :for="`arquivo-${tcc.id}`" class="form-label small fw-semibold">
                   {{ tcc.arquivo ? 'Substituir PDF' : 'Enviar PDF' }}
                 </label>
-                <input
-                  :id="`arquivo-${tcc.id}`"
-                  class="form-control form-control-sm"
-                  type="file"
-                  accept=".pdf,application/pdf"
-                  :disabled="uploadEmAndamento[tcc.id]"
-                  @change="selecionarArquivo(tcc.id, $event)"
-                />
+                <input :id="`arquivo-${tcc.id}`" class="form-control form-control-sm" type="file"
+                  accept=".pdf,application/pdf" :disabled="uploadEmAndamento[tcc.id]"
+                  @change="selecionarArquivo(tcc.id, $event)" />
               </div>
               <div class="col-md-auto d-grid">
-                <button
-                  class="btn btn-sm btn-outline-primary"
-                  type="submit"
-                  :disabled="!arquivosSelecionados[tcc.id] || uploadEmAndamento[tcc.id]"
-                >
-                  <span
-                    v-if="uploadEmAndamento[tcc.id]"
-                    class="spinner-border spinner-border-sm me-1"
-                    role="status"
-                    aria-hidden="true"
-                  ></span>
+                <button class="btn btn-sm btn-outline-primary" type="submit"
+                  :disabled="!arquivosSelecionados[tcc.id] || uploadEmAndamento[tcc.id]">
+                  <span v-if="uploadEmAndamento[tcc.id]" class="spinner-border spinner-border-sm me-1" role="status"
+                    aria-hidden="true"></span>
                   <i v-else class="fa-solid fa-upload me-1"></i>
                   {{ uploadEmAndamento[tcc.id] ? 'Enviando...' : 'Enviar PDF' }}
                 </button>
               </div>
-              <div
-                v-if="feedbackUpload[tcc.id]"
-                class="col-12"
-                :class="`text-${feedbackUpload[tcc.id].tipo}`"
-                :role="feedbackUpload[tcc.id].tipo === 'danger' ? 'alert' : 'status'"
-              >
+              <div v-if="feedbackUpload[tcc.id]" class="col-12" :class="`text-${feedbackUpload[tcc.id].tipo}`"
+                :role="feedbackUpload[tcc.id].tipo === 'danger' ? 'alert' : 'status'">
                 {{ feedbackUpload[tcc.id].mensagem }}
               </div>
             </form>
           </div>
         </div>
       </div>
+    </TransitionGroup>
+
+    <!-- Toast flutuante ao alterar status -->
+    <div v-if="toastMensagem" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+      <div class="toast show align-items-center text-bg-success border-0 shadow">
+        <div class="d-flex">
+          <div class="toast-body">
+            <i class="fa-solid fa-circle-check me-2"></i>{{ toastMensagem }}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" @click="toastMensagem = ''"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de leitura rápida do PDF -->
+    <div v-if="pdfPreview" class="modal fade show d-block" tabindex="-1" role="dialog"
+      style="background-color: rgba(0, 0, 0, 0.6);" @click.self="fecharPreviewPdf">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0">
+          <div class="modal-header">
+            <h5 class="modal-title text-truncate">
+              <i class="fa-solid fa-file-pdf text-danger me-2"></i>{{ pdfPreview.titulo }}
+            </h5>
+            <div class="d-flex gap-2 ms-auto">
+              <a :href="pdfPreview.urlOriginal" target="_blank" rel="noopener noreferrer"
+                class="btn btn-sm btn-outline-secondary">
+                <i class="fa-solid fa-up-right-from-square me-1"></i> Nova aba
+              </a>
+              <button type="button" class="btn-close" aria-label="Fechar" @click="fecharPreviewPdf"></button>
+            </div>
+          </div>
+          <div class="modal-body p-0 d-flex align-items-center justify-content-center" style="height: 75vh;">
+            <div v-if="carregandoPdf" class="text-center">
+              <div class="spinner-border text-primary" role="status"></div>
+              <p class="mt-2 text-muted small">Carregando documento...</p>
+            </div>
+            <div v-else-if="pdfPreview.erro" class="text-center p-4">
+              <p class="text-muted mb-3">Não foi possível carregar a pré-visualização.</p>
+              <a :href="pdfPreview.urlOriginal" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                Abrir PDF em nova aba
+              </a>
+            </div>
+            <iframe v-else-if="pdfPreview.blobUrl" :src="pdfPreview.blobUrl" class="w-100 h-100 border-0"
+              title="Visualizador de PDF"></iframe>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
+
+<!-- Animação dos cards -->
+<style scoped>
+.card-list-move,
+.card-list-enter-active,
+.card-list-leave-active {
+  transition: all 0.25s ease;
+}
+
+.card-list-enter-from,
+.card-list-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+</style>
