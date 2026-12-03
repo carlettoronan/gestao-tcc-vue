@@ -38,12 +38,14 @@ Para que o sistema funcione, você precisa deixar **dois terminais abertos ao me
 
 ### Parte 1: Subir o Back-end (API)
 
-1. Baixe ou clone o repositório do back-end:
+Entre na pasta do back-end (clone oficial **ou** a cópia local `infosDoTrabalho/projeto-gestao-tccs-main`):
 
 ```bash
-   git clone https://github.com/ufla-prog-web/projeto-gestao-tccs.git
-   cd projeto-gestao-tccs
-   ```
+git clone https://github.com/ufla-prog-web/projeto-gestao-tccs.git
+cd projeto-gestao-tccs
+```
+
+#### Primeira vez (obrigatório, nesta ordem)
 
 1. Crie o ambiente virtual:
 
@@ -51,9 +53,9 @@ Para que o sistema funcione, você precisa deixar **dois terminais abertos ao me
    python -m venv venv
    ```
 
-   > No Linux/Kali, se `python` não existir, use `python3 -m venv venv`.
+   > No Linux/Kali, se `python` não existir: `python3 -m venv venv`.
 
-2. Ative o ambiente virtual:
+2. **Ative o venv** (sem isso o `pip` falha no Linux com *externally-managed-environment*):
 
    **Linux / macOS:**
 
@@ -73,9 +75,9 @@ Para que o sistema funcione, você precisa deixar **dois terminais abertos ao me
    venv\Scripts\activate.bat
    ```
 
-   > Com o venv ativo, o prompt costuma mostrar `(venv)` no início. Sem isso, o `pip install` pode falhar no Linux com *externally-managed-environment*.
+   O prompt deve mostrar `(venv)`.
 
-3. Instale as dependências e prepare o banco:
+3. Instale as dependências, crie o banco e popule os dados:
 
    ```bash
    pip install -r requirements.txt
@@ -83,13 +85,25 @@ Para que o sistema funcione, você precisa deixar **dois terminais abertos ao me
    python load.py
    ```
 
-4. Inicie o servidor da API:
+4. Suba a API:
 
    ```bash
    python manage.py runserver
    ```
 
-   O back-end ficará em `http://127.0.0.1:8000/api/`. **Não feche este terminal.**
+   A API fica em `http://127.0.0.1:8000/api/`. **Deixe este terminal aberto.**
+
+#### Próximas vezes
+
+Se o `venv` e o banco já existem, basta:
+
+```bash
+cd projeto-gestao-tccs   # ou infosDoTrabalho/projeto-gestao-tccs-main
+source venv/bin/activate   # Windows: .\venv\Scripts\Activate.ps1
+python manage.py runserver
+```
+
+Se aparecer erro de pacote faltando (`No module named 'rest_framework'`, etc.), rode de novo o bloco do passo 3 **com o venv ativo**.
 
 ---
 
@@ -97,7 +111,7 @@ Para que o sistema funcione, você precisa deixar **dois terminais abertos ao me
 
 **Pré-requisito:** Node.js versão `20.19+` ou `22+`.
 
-1. Abra um **segundo terminal**, clone este repositório (ou entre na pasta do projeto) e instale as dependências:
+1. Em um **segundo terminal**, entre no projeto e instale as dependências (só na primeira vez):
 
    ```bash
    git clone https://github.com/carlettoronan/gestao-tcc-vue.git
@@ -111,17 +125,17 @@ Para que o sistema funcione, você precisa deixar **dois terminais abertos ao me
    npm run dev
    ```
 
-3. Abra o navegador no endereço exibido no terminal (geralmente **`http://localhost:5173/`**).
+3. Abra o navegador em **`http://localhost:5173/`**.
 
-Os comandos `npm install` e `npm run dev` são iguais no Linux e no Windows.
+Os comandos `npm` são iguais no Linux e no Windows.
 
 ---
 
 ### Resumo rápido
 
-| Etapa | Linux / macOS | Windows |
-| ------- | --------------- | --------- |
-| Ativar venv | `source venv/bin/activate` | `.\venv\Scripts\Activate.ps1` (PowerShell) |
-| Instalar deps Django | `pip install -r requirements.txt` | igual |
+| Etapa | Linux / macOS | Windows (PowerShell) |
+|-------|---------------|----------------------|
+| Ativar venv | `source venv/bin/activate` | `.\venv\Scripts\Activate.ps1` |
+| Setup Django (1ª vez) | `pip install -r requirements.txt` → `python manage.py migrate` → `python load.py` | igual |
 | Rodar API | `python manage.py runserver` | igual |
 | Rodar Vue | `npm run dev` | igual |

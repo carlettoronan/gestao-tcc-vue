@@ -282,8 +282,7 @@ onMounted(carregar)
             </div>
           </li>
         </ul>
-        <p v-else role="status" class="text-muted">{{ busca ? 'Nenhum resultado para essa busca.' : 'Sem dados para este
-        agrupamento.' }}</p>
+        <p v-else role="status" class="text-muted">{{ busca ? 'Nenhum resultado para essa busca.' : 'Sem dados para este agrupamento.' }}</p>
         <nav v-if="paginas > 1" aria-label="Paginação do gráfico"
           class="d-flex justify-content-center align-items-center gap-3">
           <button class="btn btn-outline-primary btn-sm" :disabled="pagina === 1" @click="pagina--">Anterior</button>
